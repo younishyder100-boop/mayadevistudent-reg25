@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MDU Ideathon | Step-by-Step Portal</title>
+  <meta name="description" content="Maya Devi University Ideathon portal: Register → Login → Submit (Rules + Google Form with popup)." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0f1020; --bg2:#1a1b3a; --stroke:rgba(255,255,255,0.12);
+      --white:#ffffff; --muted:#a6a8c3; --primary:#1E88E5; --accent:#00D2FF;
+      --success:#19c37d; --danger:#ff5d5d; --shadow:0 20px 60px rgba(0,0,0,0.35);
+    }
+    *{ box-sizing:border-box; } html,body{ height:100%; }
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;
+      background:
+        radial-gradient(1200px 800px at 110% -20%, #0c1b47 0%, transparent 55%),
+        radial-gradient(800px 1000px at -10% 110%, #12294f 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      color:var(--white); overflow-x:hidden; position:relative;
+    }
+    body::after{
+      content:""; position:fixed; inset:-40%;
+      background: conic-gradient(from 0deg, rgba(0,210,255,0.12), rgba(30,136,229,0.12), rgba(108,92,231,0.12), rgba(0,210,255,0.12));
+      filter: blur(80px); z-index:-1; animation: spin 22s linear infinite;
+    }
+    @keyframes spin{ to{ transform: rotate(1turn); } }
+
+    a{ color:#a8d8ff; text-decoration:none; }
+    .container{ max-width:1100px; margin:0 auto; padding:20px; }
+
+    .header{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      position:sticky; top:0; z-index:10; padding:12px 20px; margin:-20px -20px 10px;
+      backdrop-filter: blur(10px);
+      background:linear-gradient(180deg, rgba(18,20,45,0.9), rgba(18,20,45,0.55));
+      border-bottom:1px solid var(--stroke);
+      animation: drop 600ms cubic-bezier(.2,.8,.2,1) both;
+    }
+    @keyframes drop{ from{ opacity:0; transform: translateY(-10px);} to{ opacity:1; transform:none;} }
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .brand img{ height:44px; width:auto; background:#fff; border-radius:6px; padding:3px; box-shadow:0 6px 18px rgba(0,0,0,0.25); }
+    .brand .title{ font-family:Poppins,Inter,sans-serif; font-weight:800; letter-spacing:0.3px; }
+
+    .btn{
+      cursor:pointer; border:none; border-radius:12px; padding:12px 18px; font-weight:800; color:#0b0c19;
+      background:linear-gradient(140deg, var(--accent), var(--primary));
+      box-shadow:0 10px 30px rgba(0,210,255,0.25), inset 0 0 0 1px rgba(255,255,255,0.2);
+      transition: transform .12s ease, box-shadow .2s ease, filter .2s ease;
+      position:relative; overflow:hidden;
+      animation: glow 3s ease-in-out infinite;
+    }
+    .btn:hover{ transform: translateY(-1px); box-shadow:0 14px 36px rgba(0,210,255,0.35); filter: brightness(1.05); }
+    .btn:active{ transform: scale(0.98); }
+    .btn.secondary{ background:transparent; color:var(--white); border:1px solid var(--stroke); box-shadow:none; animation:none; }
+    .btn.link{ background:transparent; border:none; color:#a8d8ff; padding:0; box-shadow:none; animation:none; }
+    @keyframes glow{
+      0%,100%{ box-shadow:0 10px 30px rgba(0,210,255,0.22), inset 0 0 0 1px rgba(255,255,255,0.2); }
+      50%{ box-shadow:0 14px 40px rgba(0,210,255,0.35), inset 0 0 0 1px rgba(255,255,255,0.25); }
+    }
+    .hide{ display:none !important; }
+
+    .stepper{ display:flex; gap:10px; align-items:center; margin:18px 0 10px; flex-wrap:wrap; }
+    .step{
+      display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:12px;
+      border:1px dashed var(--stroke); color:#cfd2f1; font-weight:700;
+      background:rgba(255,255,255,0.04); transition: transform .2s ease, background .2s ease, border .2s ease;
+    }
+    .step.active{
+      border-style:solid; color:#fff;
+      background:linear-gradient(90deg, rgba(0,210,255,0.15), rgba(30,136,229,0.15));
+      transform: translateY(-1px);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 rgba(0,210,255,0); } 50%{ box-shadow:0 0 18px rgba(0,210,255,0.35); } }
+    .step .num{
+      width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      background:rgba(255,255,255,0.1); border:1px solid var(--stroke); font-weight:800;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.05));
+      border:1px solid var(--stroke); border-radius:20px; padding:22px; box-shadow:var(--shadow);
+      position:relative; overflow:hidden; margin-bottom:16px;
+    }
+    .card:before{ content:''; position:absolute; inset:-2px;
+      background: radial-gradient(500px 220px at 10% -40%, rgba(0,210,255,0.35), transparent 70%),
+                  radial-gradient(500px 220px at 110% 120%, rgba(108,92,231,0.35), transparent 70%);
+      pointer-events:none; opacity:.65;
+      animation: shimmer 8s ease-in-out infinite alternate;
+    }
+    @keyframes shimmer{ from{ transform: translateY(-6px);} to{ transform: translateY(6px);} }
+    .reveal-pop{ animation: popIn 520ms cubic-bezier(.2,.8,.2,1) both; }
+    .reveal-up{ animation: fadeUp 620ms cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes popIn{ 0%{ opacity:0; transform: scale(.96) translateY(6px);} 100%{ opacity:1; transform: none; } }
+    @keyframes fadeUp{ 0%{ opacity:0; transform: translateY(12px);} 100%{ opacity:1; transform: none; } }
+
+    h1,h2,h3{ font-family:Poppins,Inter,sans-serif; margin:6px 0 10px; }
+    .grid2{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:16px; }
+    @media (max-width:900px){ .grid2{ grid-template-columns:1fr; } }
+    .helper{ font-size:13px; color:var(--muted); }
+    .error{ color:var(--danger); font-size:13px; }
+    .success{ color:var(--success); font-size:13px; }
+
+    .form{ display:grid; gap:12px; }
+    .row{ display:grid; gap:8px; }
+    label{ color:#cfd2f1; font-size:13px; font-weight:800; }
+    input,select{
+      width:100%; padding:12px; border-radius:12px; border:1px solid var(--stroke);
+      background:rgba(255,255,255,0.05); color:#fff; transition: border .2s ease, box-shadow .2s ease, transform .08s ease;
+    }
+    input:focus, select:focus{
+      border-color: rgba(0,210,255,0.45); box-shadow: 0 0 0 4px rgba(0,210,255,0.12);
+    }
+
+    ul.list{ margin:0; padding-left:18px; color:#d1d3ef; }
+    .footer{ text-align:center; color:#b8bbe6; margin:26px 0 40px; }
+
+    .modal{ position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px;
+      background: rgba(5,7,20,0.55); backdrop-filter: blur(10px);
+    }
+    .dialog{
+      width:min(560px, 94vw);
+      background:linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
+      border:1px solid var(--stroke); border-radius:16px; box-shadow:var(--shadow); overflow:hidden;
+      transform-origin:center; animation: popIn 420ms cubic-bezier(.2,.8,.2,1);
+    }
+    .dialog-head{ padding:14px 16px; border-bottom:1px solid var(--stroke); font-weight:800; display:flex; align-items:center; justify-content:space-between; }
+    .dialog-body{ padding:16px; }
+    .dialog-actions{ padding:14px 16px; border-top:1px solid var(--stroke); display:flex; gap:10px; justify-content:flex-end; }
+
+    .snackbar{
+      position:fixed; left:50%; bottom:18px; transform: translate(-50%, 30px) scale(.96);
+      background: rgba(0,0,0,0.6); color:#fff; padding:10px 14px; border-radius:12px; border:1px solid var(--stroke);
+      opacity:0; pointer-events:none; transition: all .25s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      z-index:1200;
+    }
+    .snackbar.show{ opacity:1; transform: translate(-50%, 0) scale(1); }
+
+    /* Logo Animation */
+    .logo-container {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0 30px;
+      perspective: 1000px;
+    }
+    
+    .logo-animation {
+      width: 200px;
+      height: 200px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: rotate 20s infinite linear;
+    }
+    
+    .logo-face {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: linear-gradient(135deg, #1976d2, #00d2ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      backface-visibility: hidden;
+    }
+    
+    .logo-face.front { transform: translateZ(100px); }
+    .logo-face.back { transform: rotateY(180deg) translateZ(100px); }
+    .logo-face.right { transform: rotateY(90deg) translateZ(100px); }
+    .logo-face.left { transform: rotateY(-90deg) translateZ(100px); }
+    .logo-face.top { transform: rotateX(90deg) translateZ(100px); }
+    .logo-face.bottom { transform: rotateX(-90deg) translateZ(100px); }
+    
+    .logo-text {
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      padding: 20px;
+    }
+    
+    @keyframes rotate {
+      0% { transform: rotateX(0) rotateY(0); }
+      100% { transform: rotateX(360deg) rotateY(360deg); }
+    }
+    
+    /* Responsive logo */
+    @media (max-width: 768px) {
+      .logo-animation {
+        width: 150px;
+        height: 150px;
+      }
+      .logo-face {
+        width: 150px;
+        height: 150px;
+      }
+      .logo-face.front { transform: translateZ(75px); }
+      .logo-face.back { transform: rotateY(180deg) translateZ(75px); }
+      .logo-face.right { transform: rotateY(90deg) translateZ(75px); }
+      .logo-face.left { transform: rotateY(-90deg) translateZ(75px); }
+      .logo-face.top { transform: rotateX(90deg) translateZ(75px); }
+      .logo-face.bottom { transform: rotateX(-90deg) translateZ(75px); }
+      
+      .logo-text {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <img src="mdu-logo.png" alt="Maya Devi University" />
+        <div class="title">Maya Devi University • Ideathon Portal</div>
+      </div>
+      <div>
+        <button id="logoutBtn" class="btn secondary hide">Logout</button>
+      </div>
+    </div>
+
+    <!-- Animated 3D Logo -->
+    <div class="logo-container">
+      <div class="logo-animation">
+        <div class="logo-face front">
+          <div class="logo-text">Maya Devi<br>University</div>
+        </div>
+        <div class="logo-face back">
+          <div class="logo-text">Ideathon<br>2023</div>
+        </div>
+        <div class="logo-face right">
+          <div class="logo-text">Innovation<br>Hub</div>
+        </div>
+        <div class="logo-face left">
+          <div class="logo-text">Student<br>Portal</div>
+        </div>
+        <div class="logo-face top">
+          <div class="logo-text">Tech<br>Event</div>
+        </div>
+        <div class="logo-face bottom">
+          <div class="logo-text">Dehradun<br>Campus</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stepper reveal-up">
+      <div id="s1" class="step active"><div class="num">1</div> Registration</div>
+      <div id="s2" class="step"><div class="num">2</div> Login</div>
+      <div id="s3" class="step"><div class="num">3</div> Rules + Google Form</div>
+    </div>
+
+    <section id="step1" class="card reveal-pop">
+      <h2>Step 1 — Student Registration</h2>
+      <p class="helper">Create your account to participate in the Ideathon.</p>
+      <form id="formRegister" class="form">
+        <div class="row">
+          <label for="rName">Full Name</label>
+          <input id="rName" type="text" placeholder="Your full name" required />
+        </div>
+        <div class="row">
+          <label for="rEmail">Email</label>
+          <input id="rEmail" type="email" placeholder="you@university.edu" required />
+        </div>
+        <div class="row">
+          <label for="rPhone">Phone (10 digits)</label>
+          <input id="rPhone" type="tel" placeholder="e.g., 9149884910" pattern="[0-9]{10}" required />
+        </div>
+        <div class="row">
+          <label for="rProgram">Program</label>
+          <select id="rProgram" required>
+            <option value="" disabled selected>Select your program</option>
+            <option>B.Tech</option><option>BCA</option><option>MCA</option>
+            <option>BBA</option><option>MBA</option><option>Other</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="rPass">Password (min 6 chars)</label>
+          <input id="rPass" type="password" minlength="6" placeholder="••••••••" required />
+        </div>
+        <div id="regMsg" class="helper"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" type="submit">Create Account</button>
+          <button class="btn link" id="toLoginFromReg" type="button">Already registered? Go to Login</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="step2" class="card hide">
+      <h2>Step 2 — Student Login</h2>
+      <p class="helper">Login to access the Rules & Regulations and the official Google Form.</p>
+
+      <div class="grid2">
+        <div class="card" style="margin:0;">
+          <form id="formLogin" class="form">
+            <div class="row">
+              <label for="lEmail">Email</label>
+              <input id="lEmail" type="email" placeholder="you@university.edu" required />
+            </div>
+            <div class="row">
+              <label for="lPass">Password</label>
+              <input id="lPass" type="password" placeholder="••••••••" required />
+            </div>
+            <div id="loginMsg" class="helper"></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn" type="submit">Login</button>
+              <button class="btn link" id="toRegFromLogin" type="button">Need to register?</button>
+              <button class="btn link" id="showForgot" type="button">Forgot password?</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card hide" id="forgotCard" style="margin:0;">
+          <h3>Reset Password</h3>
+          <form id="formReset" class="form">
+            <div class="row">
+              <label for="fEmail">Email</label>
+              <input id="fEmail" type="email" placeholder="you@university.edu" required />
+            </div>
+            <div class="row">
+              <label for="fPhone">Phone (same as registration)</label>
+              <input id="fPhone" type="tel" placeholder="10-digit phone" pattern="[0-9]{10}" required />
+            </div>
+            <div class="row">
+              <label for="fNew">New Password (min 6 chars)</label>
+              <input id="fNew" type="password" minlength="6" placeholder="••••••••" required />
+            </div>
+            <div id="forgotMsg" class="helper"></div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn" type="submit">Update Password</button>
+              <button class="btn secondary" id="hideForgot" type="button">Close</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="step3" class="card hide">
+      <h2>Step 3 — Rules & Regulations, then submit your idea</h2>
+      <p class="helper" id="helloUser">Welcome!</p>
+
+      <div class="card reveal-up">
+        <h3>Rules & Regulations — “Problem-to-Prototype” Ideathon</h3>
+        <div class="card" style="margin:10px 0;">
+          <h4>General Guidelines</h4>
+          <ul class="list">
+            <li>Eligibility: Open to all students of the institute. Beginners are encouraged to participate.</li>
+            <li>Team Formation: Each team must consist of 5–10 members from the same or different programs.</li>
+            <li>Registration: Teams must register by [insert deadline] by submitting team details to their respective program coordinators.</li>
+            <li>Participation: Each team can submit only one idea under one theme.</li>
+            <li>Event Duration: The Ideathon will be conducted in a single day (4–5 hours).</li>
+          </ul>
+        </div>
+        <div class="card" style="margin:10px 0;">
+          <h4>Presentation Guidelines</h4>
+          <ul class="list">
+            <li>Each team will present 3 slides only:
+              <ul class="list">
+                <li>Slide 1: Problem Statement</li>
+                <li>Slide 2: Proposed Tech Solution</li>
+                <li>Slide 3: Feasibility & Cost Analysis</li>
+              </ul>
+            </li>
+            <li>5–7 minutes presentation + 2 minutes Q&A.</li>
+            <li>Use clear visuals, minimal text, and simple language.</li>
+            <li>Ideas must be original (no plagiarism).</li>
+          </ul>
+        </div>
+        <div class="card" style="margin:10px 0;">
+          <h4>Evaluation Criteria</h4>
+          <ul class="list">
+            <li>Clarity of Problem Statement (20%)</li>
+            <li>Innovation & Creativity of Solution (30%)</li>
+            <li>Feasibility & Cost-Effectiveness (20%)</li>
+            <li>Technical Relevance (20%)</li>
+            <li>Presentation & Communication Skills (10%)</li>
+          </ul>
+        </div>
+        <div class="card" style="margin:10px 0;">
+          <h4>Rules of Conduct</h4>
+          <ul class="list">
+            <li>All team members must be present during the presentation.</li>
+            <li>AI tools/templates allowed only for ideation; plagiarism is prohibited.</li>
+            <li>Misconduct, plagiarism, or false data leads to disqualification.</li>
+            <li>Judges’ decision is final and binding.</li>
+            <li>Maintain professional and respectful behavior.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin:10px 0;">
+          <h4>Awards & Opportunities</h4>
+          <ul class="list">
+            <li>🏆 Top 3 teams receive incubation mentoring and certificates of merit.</li>
+            <li>🎖️ All participants receive certificates of participation.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card reveal-pop" style="margin-top:14px;">
+        <h3>Submit Your Idea</h3>
+        <p class="helper">Click below to open the official Google Form in a new tab. A confirmation popup will appear.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="openFormBtn" class="btn" type="button">Click here to fill Google Form</button>
+          <button id="copyLinkBtn" class="btn secondary" type="button">Copy Form Link</button>
+        </div>
+      </div>
+
+      <div class="card reveal-up" style="margin-top:14px;">
+        <h3>About the Host</h3>
+        <div class="helper" style="color:#e6e8ff;">
+          Younis Hyder, a B.Tech 2nd-year student at Maya Devi University, Dehradun. I am hosting the Ideathon Event and here to help you. I believe you all will enjoy this Event — BEST OF LUCK!
+          <div style="margin-top:6px;">Additional Assistance: 📧 <a href="mailto:hyderyounis3@gmail.com">hyderyounis3@gmail.com</a> • 📞 <a href="tel:+919149884910">+91 91498 84910</a></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">© Maya Devi University — Ideathon Portal</div>
+  </div>
+
+  <div id="confirmModal" class="modal hide" aria-hidden="true">
+    <div class="dialog">
+      <div class="dialog-head">
+        <div>Proceed to Google Form</div>
+        <button id="closeModalBtn" class="btn secondary" style="padding:6px 10px;">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p class="helper" style="color:#e6e8ff;">
+          You are about to open the official Ideathon submission form in a new tab:
+          <br><strong id="formUrlText" style="color:#a8d8ff;"></strong>
+        </p>
+        <ul class="list">
+          <li>Ensure your idea follows all Rules & Regulations above.</li>
+          <li>One submission per team under a single theme.</li>
+          <li>Keep your presentation to 3 slides.</li>
+        </ul>
+      </div>
+      <div class="dialog-actions">
+        <button id="copyLinkInModal" class="btn secondary">Copy Link</button>
+        <button id="proceedBtn" class="btn">Open Form in New Tab</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="snackbar" class="snackbar">Saved</div>
+
+  <script>
+    const FORM_HOST = 'https://forms.gle/';
+    const FORM_PATH = 'rksLZ8ngCvFEzhMZ9';
+    const GOOGLE_FORM_URL = FORM_HOST + FORM_PATH;
+
+    const $ = (q)=>document.querySelector(q);
+    const show = (el)=>el.classList.remove('hide');
+    const hide = (el)=>el.classList.add('hide');
+    function toast(el, msg, type='info'){ el.textContent = msg; el.className = (type==='error'?'error':(type==='success'?'success':'helper')); }
+    const validPhone = (p)=> /^[0-9]{10}$/.test((p||'').trim());
+    const uid = ()=> 'u_' + Math.random().toString(36).slice(2);
+
+    let sbTimer=null;
+    function notify(msg){
+      const bar = $('#snackbar');
+      bar.textContent = msg;
+      bar.classList.add('show');
+      clearTimeout(sbTimer);
+      sbTimer = setTimeout(()=> bar.classList.remove('show'), 2100);
+    }
+    function reveal(el){ el.classList.remove('reveal-pop','reveal-up'); void el.offsetWidth; el.classList.add('reveal-pop'); }
+
+    const store = {
+      keyAccounts:'mdu_accounts', keySession:'mdu_user',
+      getAccounts(){ try{return JSON.parse(localStorage.getItem(this.keyAccounts))||{};}catch(e){return{};} },
+      setAccounts(a){ localStorage.setItem(this.keyAccounts, JSON.stringify(a)); },
+      getSession(){ try{return JSON.parse(localStorage.getItem(this.keySession));}catch(e){return null;} },
+      setSession(u){ localStorage.setItem(this.keySession, JSON.stringify(u)); },
+      clearSession(){ localStorage.removeItem(this.keySession); }
+    };
+
+    function setActiveStep(n){
+      ['s1','s2','s3'].forEach((id,i)=> $('#'+id).classList.toggle('active', i===n-1));
+      (n===1?show:hide)($('#step1'));
+      (n===2?show:hide)($('#step2'));
+      (n===3?show:hide)($('#step3'));
+      if(n===3) show($('#logoutBtn')); else hide($('#logoutBtn'));
+      const activeCard = n===1 ? $('#step1') : n===2 ? $('#step2') : $('#step3');
+      reveal(activeCard);
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+
+    async function register({name,email,phone,program,password}){
+      const accounts = store.getAccounts();
+      if(accounts[email]) throw new Error('An account with this email already exists.');
+      if(!validPhone(phone)) throw new Error('Enter a valid 10-digit phone number.');
+      if((password||'').length<6) throw new Error('Password must be at least 6 characters.');
+      accounts[email] = { uid: uid(), name, email, phone, program, password };
+      store.setAccounts(accounts);
+      return true;
+    }
+    async function login(email,password){
+      const accounts = store.getAccounts();
+      const a = accounts[email];
+      if(!a || a.password !== password) throw new Error('Invalid email or password.');
+      const session = { uid:a.uid, name:a.name, email:a.email, phone:a.phone, program:a.program };
+      store.setSession(session);
+      return session;
+    }
+    async function resetPass(email, phone, newPass){
+      const accounts = store.getAccounts();
+      const a = accounts[email];
+      if(!a || (a.phone||'').trim() !== (phone||'').trim()) throw new Error('Email and phone do not match our records.');
+      if((newPass||'').length < 6) throw new Error('Password must be at least 6 characters.');
+      a.password = newPass; store.setAccounts(accounts);
+      return true;
+    }
+    function logout(){
+      store.clearSession();
+      notify('Logged out');
+      setActiveStep(2);
+    }
+
+    function openConfirm(){
+      $('#formUrlText').textContent = GOOGLE_FORM_URL;
+      show($('#confirmModal'));
+      $('#confirmModal').setAttribute('aria-hidden','false');
+    }
+    function closeConfirm(){
+      hide($('#confirmModal'));
+      $('#confirmModal').setAttribute('aria-hidden','true');
+    }
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const session = store.getSession();
+      setActiveStep(session ? 3 : 1);
+      if(session){
+        $('#helloUser').textContent = `Welcome, ${session.name || (session.email ? session.email.split('@')[0] : 'Student')} — you can now submit your idea.`;
+      }
+
+      $('#formRegister').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const name = $('#rName').value.trim();
+        const email = $('#rEmail').value.trim();
+        const phone = $('#rPhone').value.trim();
+        const program = $('#rProgram').value;
+        const pass = $('#rPass').value;
+        const msg = $('#regMsg');
+        try{
+          toast(msg,'Creating your account…');
+          await register({name, email, phone, program, password:pass});
+          toast(msg,'Account created! Proceed to Step 2 (Login).','success');
+          notify('Registration successful');
+          setActiveStep(2);
+          $('#lEmail').value = email;
+        }catch(err){
+          toast(msg, err.message || 'Registration failed','error');
+          notify('Registration failed');
+        }
+      });
+
+      $('#toLoginFromReg').addEventListener('click', ()=> setActiveStep(2));
+      $('#toRegFromLogin').addEventListener('click', ()=> setActiveStep(1));
+
+      $('#showForgot').addEventListener('click', ()=> show($('#forgotCard')));
+      $('#hideForgot').addEventListener('click', ()=> hide($('#forgotCard')));
+      $('#formReset').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const email = $('#fEmail').value.trim();
+        const phone = $('#fPhone').value.trim();
+        const newPass = $('#fNew').value;
+        const msg = $('#forgotMsg');
+        try{
+          toast(msg,'Updating password…');
+          await resetPass(email, phone, newPass);
+          toast(msg,'Password updated! You can log in now.','success');
+          notify('Password updated');
+          hide($('#forgotCard'));
+          $('#lEmail').value = email;
+        }catch(err){
+          toast(msg, err.message || 'Could not reset password','error');
+          notify('Reset failed');
+        }
+      });
+
+      $('#formLogin').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const email = $('#lEmail').value.trim();
+        const pass = $('#lPass').value;
+        const msg = $('#loginMsg');
+        try{
+          toast(msg,'Signing you in…');
+          const u = await login(email, pass);
+          toast(msg,'Success! Proceeding to Step 3…','success');
+          notify('Login successful');
+          $('#helloUser').textContent = `Welcome, ${u.name || (u.email ? u.email.split('@')[0] : 'Student')} — you can now submit your idea.`;
+          setActiveStep(3);
+        }catch(err){
+          toast(msg, err.message || 'Login failed','error');
+          notify('Login failed');
+        }
+      });
+
+      $('#logoutBtn').addEventListener('click', logout);
+      $('#openFormBtn').addEventListener('click', openConfirm);
+      $('#closeModalBtn').addEventListener('click', closeConfirm);
+      $('#confirmModal').addEventListener('click', (e)=>{ if(e.target.id==='confirmModal') closeConfirm(); });
+
+      $('#proceedBtn').addEventListener('click', ()=>{
+        window.open(GOOGLE_FORM_URL, '_blank');
+        notify('Opening form…');
+        closeConfirm();
+      });
+
+      async function copyFormLink(){
+        try{ await navigator.clipboard.writeText(GOOGLE_FORM_URL); notify('Form link copied'); }
+        catch(e){ notify('Copy failed'); }
+      }
+      $('#copyLinkBtn').addEventListener('click', copyFormLink);
+      $('#copyLinkInModal').addEventListener('click', copyFormLink);
+    });
+  </script>
+</body>
+</html>
